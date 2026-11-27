@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora IMC</title>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(#e0f7fa, #80deea);
+      padding: 20px;
+    }
+
+    .card {
+      background: #fff;
+      width: 100%;
+      max-width: 380px;
+      padding: 32px 28px;
+      border-radius: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+      font-size: 1.7rem;
+      margin-bottom: 24px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      color: #555;
+      font-size: 0.95rem;
+      margin: 12px 0 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1rem;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2);
+    }
+
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+      background: #667eea;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    button:hover { background: #5568d3; }
+
+    #resultado {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #333;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <h1>Calculadora IMC</h1>
+
+    <label for="v1">Peso (kg):</label>
+    <input type="text" id="v1" placeholder="Ex.: 70 ou 70,5" autocomplete="off">
+
+    <label for="v2">Altura (m):</label>
+    <input type="text" id="v2" placeholder="Ex.: 1,75 ou 1.75" autocomplete="off">
+
+    <button type="button" id="btn">Executar</button>
+
+    <div id="resultado"></div>
+  </div>
+
+  <script>
+    // Funções do cálculo (agora dentro do próprio arquivo)
+    const imc = (peso, altura) => peso / (altura * altura);
+
+    const situacao = (valor) => {
+      if (valor < 18.5) return "Abaixo do peso";
+      if (valor < 25) return "Peso normal";
+      if (valor < 30) return "Sobrepeso";
+      if (valor < 35) return "Obesidade grau I";
+      if (valor < 40) return "Obesidade grau II";
+      return "Obesidade grau III";
+    };
+
+    const campoPeso = document.getElementById("v1");
+    const campoAltura = document.getElementById("v2");
+    const resultado = document.getElementById("resultado");
+
+    // Permite apenas números, vírgula e ponto
+    [campoPeso, campoAltura].forEach((campo) => {
+      campo.addEventListener("input", () => {
+        campo.value = campo.value.replace(/[^0-9.,]/g, "");
+      });
+      campo.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") executar();
+      });
+    });
+
+    const lerNumero = (campo) => parseFloat(campo.value.trim().replace(",", "."));
+
+    const executar = () => {
+      const peso = lerNumero(campoPeso);
+      const altura = lerNumero(campoAltura);
+
+      if (isNaN(peso) || isNaN(altura) || peso <= 0 || altura <= 0) {
+        resultado.textContent = "Informe valores válidos para peso e altura.";
+        return;
+      }
+
+      const v_imc = imc(peso, altura);
+      resultado.textContent = `IMC: ${v_imc.toFixed(2)} :: Situação: ${situacao(v_imc)}`;
+    };
+
+    document.getElementById("btn").addEventListener("click", executar);
+  </script>
+</body>
+</html>
